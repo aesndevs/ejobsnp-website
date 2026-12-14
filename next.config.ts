@@ -4,6 +4,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   trailingSlash: true,
+  experimental: {
+    // Keep pages the admin has just viewed for 30 seconds, so going back to one is instant.
+    // Saving, deleting or archiving anything clears this, so changes always show straight away.
+    staleTimes: { dynamic: 30 },
+  },
   turbopack: {
     rules: {
       "*.css": {

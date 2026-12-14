@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { logout } from "@/app/admin/actions";
 import { AdminNav, AdminNavLinks } from "@/components/admin/AdminNav";
+import { PageSkeleton } from "@/components/admin/PageSkeleton";
 import { requireAdmin } from "@/lib/admin";
 
 /** Dashboard frame: navy sidebar (a top bar on phones) beside the page */
@@ -43,7 +44,7 @@ export default function PanelLayout({ children }: Readonly<{ children: React.Rea
       </aside>
 
       <main id="main" className="min-w-0 px-4 py-6 sm:px-6 md:py-8 lg:px-10">
-        <Suspense fallback={<p className="text-sm text-body">Loading…</p>}>{children}</Suspense>
+        <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
         <form action={logout} className="mt-10 border-t border-line pt-4 lg:hidden">
           <button type="submit" className="text-sm text-body hover:text-brand">
             Sign out
