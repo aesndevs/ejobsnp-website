@@ -31,7 +31,7 @@ npm run lint
 Requires Node.js 20 or later. Create `.env.local` with the Supabase project's public address and publishable key (the same two values are set in Vercel and in the CI workflow):
 
 ```
-NEXT_PUBLIC_SUPABASE_URL=https://aznhlbilykoephxkjsbp.supabase.co
+NEXT_PUBLIC_SUPABASE_URL=https://fdqrrzfavbzfrkqquced.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_…
 ```
 
@@ -146,6 +146,8 @@ The site has its own dashboard at `/admin/`, so the team no longer needs WordPre
 New posts and jobs use the same page templates and article styles as everything else, so they always match the site's design. The 12 existing WordPress posts were imported once and keep their original URLs.
 
 **Security.** Only accounts listed in the `admins` table can sign in. Every page and action checks this on the server, and the database enforces it again with row-level security: visitors can read only published posts and open jobs, and can send a message but never read one. Image uploads are limited to admins, to images, and to 5 MB.
+
+**Speed.** The database (Supabase) and the server code (Vercel) both run in Mumbai, the closest region to Nepal, and the sign-in token is verified on the server without a trip to Supabase. Clicking around the dashboard shows the page's outline straight away while its data loads, and pages viewed in the last 30 seconds reopen instantly.
 
 **Freshness.** Public pages are cached, and every save refreshes the cache for posts or jobs, so changes show on the site straight away. A post's "publish now" time comes from the database's clock, so a post is never hidden for a few seconds because the web server's clock runs slightly ahead.
 

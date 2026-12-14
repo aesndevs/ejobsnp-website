@@ -1,6 +1,7 @@
--- Admin dashboard schema for the E-Jobs Nepal site (Supabase project aznhlbilykoephxkjsbp).
+-- Admin dashboard schema for the E-Jobs Nepal site (Supabase project fdqrrzfavbzfrkqquced, Mumbai).
+-- Originally built on a Sydney project (aznhlbilykoephxkjsbp) and recreated here to be closer to Nepal.
 -- Already applied to the project; kept here so the database can be recreated.
--- The 12 WordPress posts were imported separately, once, from the WordPress REST API.
+-- The 12 WordPress posts were imported separately, once (first from WordPress, then copied from the Sydney project).
 
 -- Admin accounts: a signed-in user is an admin only if listed here.
 -- No policies on purpose: admins are managed from the Supabase dashboard or SQL only.
