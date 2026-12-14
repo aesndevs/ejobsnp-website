@@ -2,8 +2,8 @@
 
 I rebuilt the [E-Jobs Nepal](https://ejobsnp.com/) website, migrating it from WordPress (Elementor) to **Next.js, React and TypeScript**. I kept the original design, branding and content, fixed the problems I found along the way, and focused on performance, accessibility and maintainability.
 
-**Live site:** https://ejobs-nepal-seven.vercel.app
-**Pages:** [Home](https://ejobs-nepal-seven.vercel.app/) · [About Us](https://ejobs-nepal-seven.vercel.app/about-us/) · [Our Services](https://ejobs-nepal-seven.vercel.app/our-services/) · [Blog](https://ejobs-nepal-seven.vercel.app/blog/) · [Contact](https://ejobs-nepal-seven.vercel.app/contact/) · [Job List](https://ejobs-nepal-seven.vercel.app/job-list/) · [Privacy Policy](https://ejobs-nepal-seven.vercel.app/privacy-policy/) · [Terms & Conditions](https://ejobs-nepal-seven.vercel.app/termsconditions/)
+**Live site:** https://ejobsnp-website.vercel.app
+**Pages:** [Home](https://ejobsnp-website.vercel.app/) · [About Us](https://ejobsnp-website.vercel.app/about-us/) · [Our Services](https://ejobsnp-website.vercel.app/our-services/) · [Blog](https://ejobsnp-website.vercel.app/blog/) · [Contact](https://ejobsnp-website.vercel.app/contact/) · [Job List](https://ejobsnp-website.vercel.app/job-list/) · [Privacy Policy](https://ejobsnp-website.vercel.app/privacy-policy/) · [Terms & Conditions](https://ejobsnp-website.vercel.app/termsconditions/)
 
 ---
 

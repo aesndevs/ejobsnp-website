@@ -18,7 +18,7 @@ const jost = Jost({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ejobs-nepal-seven.vercel.app"),
+  metadataBase: new URL("https://ejobsnp-website.vercel.app"),
   title: {
     default: "E-Jobs Nepal | Recruitment & BPO Partner",
     template: "%s | E-Jobs Nepal",
