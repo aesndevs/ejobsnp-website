@@ -24,8 +24,9 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  // Reading the user refreshes an expired token and writes the new cookies
-  await supabase.auth.getUser();
+  // Refreshes an expired token and writes the new cookies. A token that is still valid is checked
+  // against the project's public signing key here, without a trip to Supabase.
+  await supabase.auth.getClaims();
 
   return response;
 }

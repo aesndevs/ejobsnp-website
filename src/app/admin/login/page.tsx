@@ -29,12 +29,9 @@ export default function LoginPage({ searchParams }: Props) {
 
 async function LoginArea({ searchParams }: Props) {
   const supabase = await createSessionClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const { error } = await searchParams;
+  const [{ data }, { error }] = await Promise.all([supabase.auth.getClaims(), searchParams]);
 
-  if (user && error !== "not-admin") redirect("/admin/");
+  if (data?.claims?.sub && error !== "not-admin") redirect("/admin/");
 
   return <LoginForm notice={error === "not-admin" ? "This account doesn't have access to the dashboard." : undefined} />;
 }

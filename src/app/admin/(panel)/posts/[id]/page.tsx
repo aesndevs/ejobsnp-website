@@ -17,7 +17,11 @@ export default async function EditPostPage({ params, searchParams }: Props) {
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
 
-  const { data: post } = await supabase.from("posts").select("*").eq("id", id).maybeSingle();
+  // Both lookups at once
+  const [{ data: post }, categories] = await Promise.all([
+    supabase.from("posts").select("*").eq("id", id).maybeSingle(),
+    getCategories(supabase),
+  ]);
   if (!post) notFound();
   const { saved } = await searchParams;
   const scheduled = post.status === "published" && post.published_at && post.published_at > new Date().toISOString();
@@ -42,7 +46,7 @@ export default async function EditPostPage({ params, searchParams }: Props) {
           </Notice>
         </div>
       )}
-      <PostForm key={post.updated_at} post={post} categories={await getCategories(supabase)} />
+      <PostForm key={post.updated_at} post={post} categories={categories} />
     </>
   );
 }
