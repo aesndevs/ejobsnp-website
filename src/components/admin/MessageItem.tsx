@@ -47,7 +47,7 @@ export function MessageItem({ message }: { message: MessageRow }) {
         <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink">{message.message}</p>
         <div className="mt-5 flex flex-wrap gap-2">
           <a
-            href={`mailto:${message.email}?subject=${encodeURIComponent(replySubject)}`}
+            href={`mailto:${encodeURIComponent(message.email)}?subject=${encodeURIComponent(replySubject)}`}
             className={`${buttonClass.primary} ${small}`}
           >
             Reply by email

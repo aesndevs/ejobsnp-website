@@ -6,7 +6,7 @@ import { contactForm } from "@/content/contact";
 import { contact } from "@/content/site";
 import { validateContact, type ContactErrors, type ContactInput } from "@/lib/contact";
 
-type Status = "idle" | "sending" | "sent" | "failed";
+type Status = "idle" | "sending" | "sent" | "failed" | "limited";
 
 const fieldClass =
   "mt-2 w-full rounded-xl border border-line bg-canvas px-4 py-3 text-ink placeholder:text-body/60 outline-none transition duration-300 focus:border-sky focus:bg-white focus:shadow-[0_0_0_4px_rgba(1,164,235,0.12)] aria-[invalid=true]:border-red-400";
@@ -41,14 +41,14 @@ export function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...input, website: data.get("website") }),
       });
-      const result: { ok: boolean; errors?: ContactErrors } = await response.json();
+      const result: { ok: boolean; errors?: ContactErrors; error?: string } = await response.json();
       if (result.ok) {
         setStatus("sent");
         formElement.reset();
         return;
       }
       if (result.errors) setErrors(result.errors);
-      setStatus("failed");
+      setStatus(result.error === "rate_limited" ? "limited" : "failed");
     } catch {
       setStatus("failed");
     }
@@ -96,6 +96,15 @@ export function ContactForm() {
           {status === "sent" && (
             <span className="inline-flex items-center gap-2 font-medium text-emerald-700">
               <Icon name="check" size={16} /> {contactForm.success}
+            </span>
+          )}
+          {status === "limited" && (
+            <span role="alert" className="text-red-700">
+              We&apos;ve received several messages from you recently. Please try again in an hour, or email us at{" "}
+              <a href={`mailto:${contact.email}`} className="font-medium underline">
+                {contact.email}
+              </a>
+              .
             </span>
           )}
           {status === "failed" && Object.keys(errors).length === 0 && (

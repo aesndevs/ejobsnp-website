@@ -2,7 +2,9 @@ export type ContactInput = { name: string; email: string; subject: string; messa
 
 export type ContactErrors = Partial<Record<keyof ContactInput, string>>;
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Letters, digits and the usual punctuation only: no spaces, quotes, angle brackets or "?" and "&",
+// so an address can't smuggle extra fields into the dashboard's Reply link
+const EMAIL = /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 
 /** Shared by the form (instant feedback) and the API route (the real check) */
 export function validateContact(input: ContactInput): ContactErrors {

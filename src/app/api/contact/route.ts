@@ -35,6 +35,10 @@ export async function POST(request: Request) {
   const { error } = await createPublicClient().from("messages").insert(message);
   if (!error) return Response.json({ ok: true });
 
+  // The database limits how many messages can arrive from one address, and overall
+  if (error.hint === "rate_limited") {
+    return Response.json({ ok: false, error: "rate_limited" }, { status: 429 });
+  }
   console.error("Could not save the contact message:", error.message);
   return Response.json({ ok: false, error: "send_failed" }, { status: 502 });
 }
