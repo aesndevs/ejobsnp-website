@@ -14,7 +14,7 @@ I rebuilt the [E-Jobs Nepal](https://ejobsnp.com/) website, migrating it from Wo
 | Framework | Next.js 16 (App Router) | Server rendering, file-based routing, and built-in image and font optimisation |
 | Language | TypeScript | Catches mistakes before they reach the browser and documents what each component expects |
 | Styling | Tailwind CSS v4 | Lets me define the brand once as design tokens and keep spacing consistent |
-| Content | Typed content files + WordPress REST API | Keeps copy out of components; blog posts come live from the existing WordPress |
+| Content | Typed content files + Supabase (Postgres, Auth, Storage) | Keeps copy out of components; blog posts, jobs and contact messages live in the database and are managed from the admin dashboard |
 | Testing | Playwright | End-to-end tests on desktop and mobile |
 | CI / Hosting | GitHub Actions, Vercel | Lint, type-check and tests on every push; automatic deployments |
 
@@ -28,29 +28,39 @@ npm run test:e2e     # Playwright tests (starts the app if it isn't already runn
 npm run lint
 ```
 
-Requires Node.js 20 or later. No environment variables are needed.
+Requires Node.js 20 or later. Create `.env.local` with the Supabase project's public address and publishable key (the same two values are set in Vercel and in the CI workflow):
+
+```
+NEXT_PUBLIC_SUPABASE_URL=https://aznhlbilykoephxkjsbp.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_…
+```
+
+Both are safe to expose: the database's row-level security decides what each visitor or admin can read and change. No secret keys are used.
 
 ## Project structure
 
 ```
 src/
   app/
-    layout.tsx               Root layout: fonts, metadata, header, footer, skip link, scroll progress
-    page.tsx                 Homepage, composed from section components
+    layout.tsx               Root layout: fonts, metadata, skip link
+    (site)/                  The public website, with its header and footer:
+      page.tsx               Homepage, composed from section components
     about-us/page.tsx        About Us page
     our-services/page.tsx    Services: recruitment, BPO, process
     contact/page.tsx         Contact details, form and map
     blog/page.tsx            All articles, with category filter, search and pagination
     [year]/[month]/[day]/[slug]/page.tsx
                              Article pages, at the same URLs as on WordPress
-    job-list/page.tsx        Open roles from the WordPress job board
+    job-list/page.tsx        Open roles; each has its own page at /job-list/<slug>/
+    admin/                   The admin dashboard (sign-in, overview, messages, jobs, blog posts)
+    admin/actions.ts         Server actions: every save or delete checks the admin first
     privacy-policy/, termsconditions/
                              Legal pages, with a table of contents
     not-found.tsx            Custom 404 page
     opengraph-image.tsx      Link preview image, generated from code
     icon.png, apple-icon.png Favicon and home-screen icon
-    api/posts/route.ts       API route that serves WordPress posts
-    api/contact/route.ts     Contact form: validates, then forwards to the site's Contact Form 7 form
+    api/posts/route.ts       API route that serves pages of blog posts
+    api/contact/route.ts     Contact form: validates, saves to the dashboard inbox, and sends a copy to the old WordPress form
     globals.css              Design tokens and animation styles
   components/
     layout/                  Header, MobileMenu, NavLink, Footer
@@ -60,7 +70,12 @@ src/
                              Sections for the other pages
     ui/                      Reusable building blocks: Button, Container, Icon, Reveal, CountUp, Logo3D, …
   content/                   Page content as typed data (site.ts, home.ts, about.ts, services.ts, …; legal/ for the policies)
-  lib/wordpress.ts           WordPress API client with caching and a fallback
+  components/admin/          Dashboard UI: the article editor (Tiptap), image upload, forms
+  lib/posts.ts, lib/jobs.ts  Cached reads of published posts and open jobs
+  lib/html.ts                Cleans article HTML and builds the table of contents
+  lib/supabase/              Database clients and types
+  proxy.ts                   Keeps the admin's sign-in fresh
+supabase/migrations/         Database tables, access rules and image storage
 tests/e2e/                   Playwright tests
 ```
 
@@ -76,12 +91,12 @@ The header, footer and skip link live in the root layout, so every page gets the
 
 I kept **all text in `src/content/`**, separate from the components. Changing copy never means touching JSX, and these files could later be replaced by a CMS without changing the components.
 
-### Live blog posts from WordPress
-Rather than hard-coding the "Recent News Articles" section, I connected it to the **existing WordPress REST API**, so the client's team can keep publishing in WordPress and the new site picks the posts up automatically.
+### Live blog posts
+The "Recent News Articles" section isn't hard-coded: it reads the published posts from the database, so anything the team publishes from the dashboard appears automatically.
 
-- Posts are fetched on the server and **cached for an hour**, so visitors don't add load to the WordPress server.
+- Posts are read on the server and **cached**, and the cache is refreshed whenever a post is saved.
 - **Every article page is preloaded on the server**, so switching pages is instant and happens in place.
-- If WordPress can't be reached, the section **falls back to locally stored posts** instead of breaking.
+- If the database can't be reached, the section **falls back to locally stored posts** instead of breaking.
 
 ### Live time zones
 A "Kathmandu ↔ United Kingdom" section shows live clocks for both cities and maps the UK working day onto Kathmandu time. It uses `Intl.DateTimeFormat`, so UK daylight saving is handled automatically, and the clocks render after the page loads to avoid a server/browser mismatch. It visualises the company's own claim of 24/7 shift coverage for its UK clients.
@@ -116,9 +131,23 @@ After the homepage and About page, I rebuilt every other page with the same comp
 
 - **Our Services**: the full copy from the original, with the recruitment process and the engagement process as numbered steps joined by a line that draws itself, the six BPO services as spotlight cards, and the sector list reused from the homepage (the original showed it as a screenshot).
 - **Contact**: address, phone and email cards, a map, and an accessible form. The form validates in the browser and again on the server, then forwards the message to the site's existing Contact Form 7 form, so enquiries keep reaching the same inbox. If that fails, it asks the visitor to email instead.
-- **Blog and articles**: every post comes from the WordPress API with its full text. Article HTML is cleaned before rendering (no scripts, inline styles or editor attributes; tables scroll on phones), and each article gets a table of contents that follows your reading position, a reading time, previous/next links and related articles.
-- **Job List**: reads the WordPress job board, so new jobs appear automatically. It's empty today, as on the original, so it shows a clear empty state with a way to apply.
+- **Blog and articles**: every post comes from the database with its full text (the WordPress posts were imported once). Article HTML is cleaned before rendering (no scripts, inline styles or editor attributes; tables scroll on phones), and each article gets a table of contents that follows your reading position, a reading time, previous/next links and related articles.
+- **Job List**: lists the open roles added in the dashboard, each with its own page. When there are none, it shows a clear empty state with a way to apply.
 - **Privacy Policy and Terms & Conditions**: the text is unchanged, but I converted it from Elementor markup into typed content, so it renders as clean headings, paragraphs and lists with a sticky table of contents.
+
+## Admin dashboard
+
+The site has its own dashboard at `/admin/`, so the team no longer needs WordPress:
+
+- **Messages**: everything sent through the contact form, with unread, read and archived views and a one-click email reply.
+- **Jobs**: add, edit, open, close and delete roles. Open roles appear on the Job List and get their own page.
+- **Blog posts**: write and edit articles in a visual editor (headings, lists, links, tables, images) or as HTML, with drafts, scheduled dates, a cover image, a category and search-engine fields.
+
+New posts and jobs use the same page templates and article styles as everything else, so they always match the site's design. The 12 existing WordPress posts were imported once and keep their original URLs.
+
+**Security.** Only accounts listed in the `admins` table can sign in. Every page and action checks this on the server, and the database enforces it again with row-level security: visitors can read only published posts and open jobs, and can send a message but never read one. Image uploads are limited to admins, to images, and to 5 MB.
+
+**Freshness.** Public pages are cached, and every save refreshes the cache for posts or jobs, so changes show on the site straight away. A post's "publish now" time comes from the database's clock, so a post is never hidden for a few seconds because the web server's clock runs slightly ahead.
 
 ## What I improved over the original
 While auditing the live site I found and fixed these issues:
@@ -147,7 +176,7 @@ After a review, I also made the homepage hero full screen and gave the About her
 ## Testing
 
 ### Automated
-I wrote 15 Playwright end-to-end tests that run on **desktop Chrome and a mobile device (Pixel 7)**. They check:
+I wrote 18 Playwright end-to-end tests that run on **desktop Chrome and a mobile device (Pixel 7)**. They check:
 - the hero, headline and Apply link
 - navigating from Home to About Us, including the page title and the active nav state
 - that there are **no broken internal links** on any page, and every page has its own title and one main heading
@@ -156,6 +185,7 @@ I wrote 15 Playwright end-to-end tests that run on **desktop Chrome and a mobile
 - that the mobile menu opens, lists every page and closes with Escape
 - that **no page scrolls sideways on a phone**
 - the Services page, the contact form's validation (in the browser and on the server), blog search, opening an article at its original URL, and the legal pages' table of contents
+- that the dashboard sends anyone who isn't signed in to the sign-in page, and is hidden from search engines
 
 GitHub Actions runs the tests on every push, along with ESLint and a TypeScript check.
 

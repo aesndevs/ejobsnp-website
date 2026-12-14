@@ -10,7 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import { blogCta } from "@/content/blog";
 import { APPLY_URL } from "@/content/site";
 import { formatDate } from "@/lib/format";
-import { getAllPosts, getPost, toCard } from "@/lib/wordpress";
+import { getAllPosts, getPost, toCard } from "@/lib/posts";
 
 type Params = { year: string; month: string; day: string; slug: string };
 type Props = { params: Promise<Params> };
@@ -31,8 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost(year, month, day, slug);
   if (!post) return {};
   return {
-    title: post.title,
-    description: post.excerpt,
+    title: post.seoTitle || post.title,
+    description: post.seoDescription || post.excerpt,
     openGraph: {
       type: "article",
       publishedTime: post.date,

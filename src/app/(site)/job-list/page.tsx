@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHero } from "@/components/sections/PageHero";
 import { SectorPanel } from "@/components/sections/SectorPanel";
 import { Button } from "@/components/ui/Button";
@@ -8,7 +9,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { jobsEmpty, jobsHero, sectorsIntro } from "@/content/jobs";
 import { howWeHelp } from "@/content/home";
 import { formatDate } from "@/lib/format";
-import { getJobs } from "@/lib/wordpress";
+import { getJobs } from "@/lib/jobs";
 
 export const metadata: Metadata = {
   title: "Job List",
@@ -32,7 +33,7 @@ export default async function JobListPage() {
             <Reveal stagger className="mt-6 grid gap-4">
               {jobs.map((job) => (
                 <div key={job.id}>
-                  <a
+                  <Link
                     href={job.href}
                     className="group flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-[0_8px_24px_rgba(23,62,143,0.08)] ring-1 ring-transparent transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:ring-sky/40 sm:flex-row sm:items-center"
                   >
@@ -41,15 +42,23 @@ export default async function JobListPage() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-lg font-semibold text-ink group-hover:text-brand">{job.title}</span>
-                      {job.excerpt && <span className="mt-1 line-clamp-2 block text-sm font-light">{job.excerpt}</span>}
-                      <span className="mt-2 flex items-center gap-2 text-xs text-body">
+                      {job.company && <span className="block text-sm font-medium text-sky">{job.company}</span>}
+                      {job.summary && <span className="mt-1 line-clamp-2 block text-sm font-light">{job.summary}</span>}
+                      <span className="mt-3 flex flex-wrap gap-2 text-xs">
+                        <JobChip icon="pin">{job.location}</JobChip>
+                        <JobChip icon="clock">{job.employmentType}</JobChip>
+                        <JobChip icon="laptop">{job.workMode}</JobChip>
+                        {job.salary && <JobChip icon="dollar">{job.salary}</JobChip>}
+                      </span>
+                      <span className="mt-3 flex items-center gap-2 text-xs text-body">
                         <Icon name="calendar" size={14} className="text-sky" /> Posted {formatDate(job.date)}
+                        {job.closesOn && <> · Closes {formatDate(job.closesOn)}</>}
                       </span>
                     </span>
                     <span className="shrink-0 text-sm font-semibold text-brand">
                       View role <span aria-hidden="true">→</span>
                     </span>
-                  </a>
+                  </Link>
                 </div>
               ))}
             </Reveal>
@@ -95,5 +104,14 @@ export default async function JobListPage() {
         </Container>
       </section>
     </>
+  );
+}
+
+function JobChip({ icon, children }: { icon: "pin" | "clock" | "laptop" | "dollar"; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-tint px-3 py-1 font-medium text-navy-900">
+      <Icon name={icon} size={13} className="text-sky" />
+      {children}
+    </span>
   );
 }

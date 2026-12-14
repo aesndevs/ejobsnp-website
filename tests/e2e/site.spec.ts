@@ -219,3 +219,25 @@ test.describe("Inner pages", () => {
     await expect(page).toHaveURL(/#1-about-e-jobs-nepal$/);
   });
 });
+
+test.describe("Dashboard", () => {
+  test("sends visitors who aren't signed in to the sign-in page", async ({ page }) => {
+    for (const path of ["/admin/", "/admin/messages/", "/admin/jobs/new/", "/admin/posts/"]) {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/admin\/login\/$/);
+    }
+    await expect(page.getByRole("heading", { name: "Sign in to the dashboard" })).toBeVisible();
+    await expect(page.getByLabel("Email")).toBeVisible();
+    await expect(page.getByLabel("Password")).toBeVisible();
+  });
+
+  test("is hidden from search engines", async ({ page }) => {
+    await page.goto("/admin/login/");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  });
+
+  test("an unknown job shows the 404 page", async ({ page }) => {
+    await page.goto("/job-list/no-such-job/");
+    await expect(page.getByRole("heading", { name: "We couldn't find that page" })).toBeVisible();
+  });
+});

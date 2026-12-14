@@ -1,6 +1,6 @@
 import { Container } from "@/components/ui/Container";
 import { insights } from "@/content/home";
-import { getPosts, type Post } from "@/lib/wordpress";
+import { getPosts, type Post } from "@/lib/posts";
 import { PostsGrid } from "./PostsGrid";
 
 const MAX_PAGES = 6;

@@ -6,7 +6,7 @@ import { useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { formatDate } from "@/lib/format";
-import type { Post } from "@/lib/wordpress";
+import type { Post } from "@/lib/posts";
 
 const PER_PAGE = 6;
 const ALL = "All";

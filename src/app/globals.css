@@ -733,3 +733,22 @@ main section h2 {
   font-weight: 400;
   text-decoration: none;
 }
+
+/* Dashboard editor: the article styles above, plus what editing needs */
+.ProseMirror {
+  white-space: pre-wrap;
+}
+.ProseMirror img.ProseMirror-selectednode {
+  outline: 3px solid var(--color-sky);
+}
+.ProseMirror .selectedCell {
+  background: rgb(1 164 235 / 0.12);
+}
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: "Start writing…";
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--color-body);
+  opacity: 0.6;
+}

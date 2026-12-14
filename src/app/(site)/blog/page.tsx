@@ -3,7 +3,7 @@ import { BlogIndex } from "@/components/sections/blog/BlogIndex";
 import { PageHero } from "@/components/sections/PageHero";
 import { Container } from "@/components/ui/Container";
 import { blogHero } from "@/content/blog";
-import { getAllPosts, getPosts, toCard } from "@/lib/wordpress";
+import { getAllPosts, getPosts, toCard } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "Blog",

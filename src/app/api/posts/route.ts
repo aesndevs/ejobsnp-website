@@ -1,4 +1,4 @@
-import { getPosts } from "@/lib/wordpress";
+import { getPosts } from "@/lib/posts";
 
 export async function GET(request: Request) {
   const page = Number(new URL(request.url).searchParams.get("page") ?? "1");

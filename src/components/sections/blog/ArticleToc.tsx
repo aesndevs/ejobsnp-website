@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Heading } from "@/lib/wordpress";
+import type { Heading } from "@/lib/html";
 
 /** Table of contents that highlights the section currently being read */
 export function ArticleToc({ headings }: { headings: Heading[] }) {

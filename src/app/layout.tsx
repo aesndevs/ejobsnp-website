@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Jost, Poppins } from "next/font/google";
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -42,13 +40,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <div
-          aria-hidden="true"
-          className="scroll-progress fixed inset-x-0 top-0 z-[60] h-[3px] bg-linear-to-r from-sky via-brand to-accent"
-        />
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
+        {children}
       </body>
     </html>
   );

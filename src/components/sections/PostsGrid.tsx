@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { formatDate } from "@/lib/format";
-import type { Post } from "@/lib/wordpress";
+import type { Post } from "@/lib/posts";
 
 type Props = { initialPages: Record<number, Post[]>; totalPages: number };
 

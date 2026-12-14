@@ -9,6 +9,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Public values (the publishable key is meant for browsers); the database's own rules control access
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://aznhlbilykoephxkjsbp.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ICtJKQWFm2K8oJ90G19-zg_jducFjmv
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
