@@ -1,5 +1,3 @@
-/** The WordPress site, which still hosts the blog posts and job listings served through its API */
-export const LIVE_SITE = "https://ejobsnp.com";
 export const APPLY_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSf2-EZfdlEOvDC9noUJ96wmXf7Of4WBNsQG_7YI_GjKhvh1jQ/viewform";
 

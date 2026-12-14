@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default async function BlogPage() {
   const all = await getAllPosts();
-  // If WordPress can't be reached, show the locally stored articles instead of an empty page
+  // If the database can't be reached, show the locally stored articles instead of an empty page
   // Only the card fields go to the browser, not each article's full text
   const posts = all.length > 0 ? all.map(toCard) : (await getPosts(1)).posts;
 

@@ -167,7 +167,7 @@ export const cta = {
   secondary: { label: "Browse Jobs", href: "/job-list/" }, // original linked to "#"
 };
 
-/* ---------- Insights (local fallback for the WordPress API) ---------- */
+/* ---------- Insights (local fallback if the database can't be reached) ---------- */
 
 export const insights = {
   eyebrow: "Insights",

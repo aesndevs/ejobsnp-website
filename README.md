@@ -60,7 +60,7 @@ src/
     opengraph-image.tsx      Link preview image, generated from code
     icon.png, apple-icon.png Favicon and home-screen icon
     api/posts/route.ts       API route that serves pages of blog posts
-    api/contact/route.ts     Contact form: validates, saves to the dashboard inbox, and sends a copy to the old WordPress form
+    api/contact/route.ts     Contact form: validates, then saves the message to the dashboard inbox
     globals.css              Design tokens and animation styles
   components/
     layout/                  Header, MobileMenu, NavLink, Footer
@@ -130,7 +130,7 @@ The browser tab uses the E-Jobs Nepal logo, and shared links show a branded prev
 After the homepage and About page, I rebuilt every other page with the same components, tokens and motion:
 
 - **Our Services**: the full copy from the original, with the recruitment process and the engagement process as numbered steps joined by a line that draws itself, the six BPO services as spotlight cards, and the sector list reused from the homepage (the original showed it as a screenshot).
-- **Contact**: address, phone and email cards, a map, and an accessible form. The form validates in the browser and again on the server, then forwards the message to the site's existing Contact Form 7 form, so enquiries keep reaching the same inbox. If that fails, it asks the visitor to email instead.
+- **Contact**: address, phone and email cards, a map, and an accessible form. The form validates in the browser and again on the server, then saves the message to the dashboard inbox. If that fails, it asks the visitor to email instead.
 - **Blog and articles**: every post comes from the database with its full text (the WordPress posts were imported once). Article HTML is cleaned before rendering (no scripts, inline styles or editor attributes; tables scroll on phones), and each article gets a table of contents that follows your reading position, a reading time, previous/next links and related articles.
 - **Job List**: lists the open roles added in the dashboard, each with its own page. When there are none, it shows a clear empty state with a way to apply.
 - **Privacy Policy and Terms & Conditions**: the text is unchanged, but I converted it from Elementor markup into typed content, so it renders as clean headings, paragraphs and lists with a sticky table of contents.
