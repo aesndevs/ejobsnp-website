@@ -1,0 +1,735 @@
+@import "tailwindcss";
+
+/* Fonts are loaded by next/font in layout.tsx and exposed as CSS variables */
+@theme inline {
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-nav: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Brand tokens, measured from the computed styles of ejobsnp.com */
+@theme {
+  --color-canvas: #fbf7f4;
+  --color-tint: #f0f8fe;
+  --color-navy-950: #041949;
+  --color-navy-900: #011d4d;
+  --color-navy-850: #04204f;
+  --color-hero: #002266;
+  --color-heading: #0f2552;
+  --color-nav-active: #012b7f;
+  --color-brand: #1755b7;
+  --color-sky: #01a4eb;
+  --color-sky-button: #05a4ea;
+  --color-accent: #f58c0f;
+  --color-ink: #202124;
+  --color-body: #5c6972; /* their #77838f fails WCAG AA contrast */
+  --color-muted: #56585c;
+  --color-line: #ebedef;
+
+  --container-site: 1140px;
+  --container-wide: 1320px;
+
+  --animate-fade-up: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-body antialiased;
+  }
+  /* Clip sideways overflow from animated content (3D tilts, slide-ins) so phones never scroll horizontally */
+  main {
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-heading;
+  }
+}
+
+/* Brand gradient used on the About hero and CTA bands */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(145deg, #1a62c2 4%, #01a2ea 100%);
+}
+
+/* Scroll reveal, toggled by the <Reveal> component */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Staggered children, used by <Reveal stagger> */
+.reveal[data-stagger] {
+  opacity: 1;
+  transform: none;
+}
+.reveal[data-stagger] > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.reveal[data-stagger].is-visible > * {
+  opacity: 1;
+  transform: none;
+}
+.reveal[data-stagger].is-visible > *:nth-child(2) {
+  transition-delay: 90ms, 90ms, 0ms, 0ms;
+}
+.reveal[data-stagger].is-visible > *:nth-child(3) {
+  transition-delay: 180ms, 180ms, 0ms, 0ms;
+}
+.reveal[data-stagger].is-visible > *:nth-child(4) {
+  transition-delay: 270ms, 270ms, 0ms, 0ms;
+}
+
+/* Text rises into view as it scrolls in. Pure CSS, no JavaScript.
+   Browsers without scroll-driven animation support simply show the text. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main section :is(h2, h3, p, li):not(.reveal *, .article-body *, .legal-body *) {
+      animation: rise-in auto cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+
+/* Respect users who turn off motion in their OS settings */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal[data-stagger] > *,
+  .animate-fade-up {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Longer staggered lists (sector cards) */
+.reveal[data-stagger].is-visible > *:nth-child(5) {
+  transition-delay: 360ms, 360ms, 0ms, 0ms;
+}
+.reveal[data-stagger].is-visible > *:nth-child(6) {
+  transition-delay: 450ms, 450ms, 0ms, 0ms;
+}
+
+/* Slowly drifting gradient on the sectors panel */
+@keyframes gradient-shift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Infinite logo glider: the track holds the logos four times and slides by half */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Gentle floating motion for the 404 number */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+/* ---------- Motion system: section effects ---------- */
+
+/* Reveal variants: curtain wipe and side slides */
+.reveal[data-variant="clip"] {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(100% 0 0 0 round 24px);
+  transition: clip-path 1.2s cubic-bezier(0.77, 0, 0.18, 1);
+}
+.reveal[data-variant="clip"].is-visible {
+  clip-path: inset(0 0 0 0 round 24px);
+}
+.reveal[data-variant="clip"] img {
+  transform: scale(1.25);
+  transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal[data-variant="clip"].is-visible img {
+  transform: scale(1);
+}
+.reveal[data-variant="left"] {
+  transform: translateX(-60px);
+}
+.reveal[data-variant="right"] {
+  transform: translateX(60px);
+}
+.reveal[data-variant="left"].is-visible,
+.reveal[data-variant="right"].is-visible {
+  transform: none;
+}
+.reveal[data-stagger][data-variant] {
+  opacity: 1;
+  transform: none;
+}
+.reveal[data-stagger][data-variant="right"] > * {
+  transform: translateX(48px);
+}
+.reveal[data-stagger][data-variant="right"].is-visible > * {
+  transform: none;
+}
+
+/* Icons that draw their own outline when revealed */
+.icon-draw :is(path, circle, rect, line, polyline) {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.3s;
+}
+.is-visible .icon-draw :is(path, circle, rect, line, polyline) {
+  stroke-dashoffset: 0;
+}
+
+/* Lines that grow as you scroll (timeline, divider) */
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.scroll-draw {
+  transform-origin: top;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-draw {
+      animation: grow-y auto linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 55%;
+    }
+  }
+}
+
+/* Shimmering orange accent text */
+@keyframes shimmer {
+  to {
+    background-position: -200% center;
+  }
+}
+.text-shimmer {
+  background: linear-gradient(90deg, #f58c0f 0%, #ffc46b 25%, #f58c0f 50%, #ffc46b 75%, #f58c0f 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 5s linear infinite;
+}
+
+/* 3D tilt cards with moving glare (Insights) */
+.tilt-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  border-radius: 20px;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s;
+}
+.tilt-card:hover {
+  box-shadow: 0 24px 48px rgba(23, 62, 143, 0.18);
+}
+.tilt-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(500px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.35), transparent 40%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.tilt-card:hover::after {
+  opacity: 1;
+}
+
+/* Cursor-following spotlight border (Differentiators) */
+.spotlight-card {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight-card::before,
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.spotlight-card::before {
+  inset: -1px;
+  padding: 1.5px;
+  background: radial-gradient(260px circle at var(--x, 50%) var(--y, 50%), #01a4eb, transparent 60%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.spotlight-card::after {
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), rgba(1, 164, 235, 0.1), transparent 45%);
+}
+.spotlight:hover .spotlight-card::before,
+.spotlight:hover .spotlight-card::after {
+  opacity: 1;
+}
+
+/* Everything above respects reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .reveal[data-variant],
+  .reveal[data-variant] > *,
+  .reveal[data-variant] img {
+    clip-path: none;
+    transform: none;
+    transition: none;
+  }
+  .icon-draw :is(path, circle, rect, line, polyline) {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+  .text-shimmer {
+    animation: none;
+  }
+  .tilt-card {
+    transform: none !important;
+  }
+}
+
+/* Arrow nudges right repeatedly while its button is hovered */
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+/* ---------- Scroll "stage" effect ----------
+   As each section scrolls in, its content tilts up from 3D, scales to full size and
+   brightens, while a soft light spreads across the top of the section.
+   Pure CSS (scroll-driven animations). The first section on each page is skipped
+   because it is already on screen at load. */
+@keyframes stage-in {
+  from {
+    opacity: 0.3;
+    transform: perspective(1400px) rotateX(14deg) scale(0.92) translateY(48px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes light-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+}
+
+main > section:not(:first-child) {
+  position: relative;
+}
+
+main > section:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(900px, 80%);
+  height: 240px;
+  pointer-events: none;
+  background: radial-gradient(ellipse at top, rgba(1, 164, 235, 0.2), transparent 70%);
+  opacity: 0;
+  transform: translateX(-50%) scaleX(0.2);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main > section:not(:first-child) > :is(.max-w-site, .max-w-wide) {
+      transform-origin: center top;
+      animation: stage-in auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    main > section:not(:first-child)::before {
+      animation: light-in auto linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 40%;
+    }
+  }
+}
+
+/* ---------- Signal connectors ---------- */
+
+/* Signals travelling along a line */
+@keyframes signal-x {
+  from { left: 0%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  to { left: 100%; opacity: 0; }
+}
+@keyframes signal-y {
+  from { top: 0%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  to { top: 100%; opacity: 0; }
+}
+.signal {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 28px;
+  height: 3px;
+  margin-top: -1.5px;
+  margin-left: -14px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, #01a4eb, #fff);
+  box-shadow: 0 0 12px 2px rgba(1, 164, 235, 0.6);
+  animation: signal-x 4s linear infinite;
+}
+.signal-y {
+  top: 0;
+  left: 50%;
+  width: 3px;
+  height: 28px;
+  margin-top: -14px;
+  margin-left: -1.5px;
+  background: linear-gradient(180deg, transparent, #01a4eb, #fff);
+  animation-name: signal-y;
+}
+
+/* A node lights up as a signal passes it */
+@keyframes node-ping {
+  0% {
+    background: #01a4eb;
+    box-shadow: 0 0 0 0 rgba(1, 164, 235, 0.7);
+  }
+  25% {
+    box-shadow: 0 0 0 10px rgba(1, 164, 235, 0);
+  }
+  26%,
+  100% {
+    background: var(--node-bg, #041949);
+    box-shadow: 0 0 0 0 rgba(1, 164, 235, 0);
+  }
+}
+.node-ping {
+  animation: node-ping 2s ease-out infinite;
+}
+
+/* The connected card glows briefly when its node is reached */
+@keyframes card-ping {
+  0% {
+    border-color: #01a4eb;
+    box-shadow: 0 0 28px rgba(1, 164, 235, 0.35);
+  }
+  30% {
+    border-color: var(--ping-rest, transparent);
+    box-shadow: var(--ping-shadow, 0 0 0 transparent);
+  }
+}
+.card-ping {
+  animation: card-ping 2s ease-out infinite;
+}
+
+/* A light travelling along an SVG path (Mission → Vision) */
+@keyframes dash-travel {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -100; }
+}
+.signal-path {
+  stroke-dasharray: 10 90;
+  animation: dash-travel 3s linear infinite;
+  filter: drop-shadow(0 0 4px #01a4eb);
+}
+
+/* Horizontal version of the scroll-drawn line */
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.scroll-draw-x {
+  transform-origin: left;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-draw-x {
+      animation: grow-x auto linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}
+
+/* Page scroll progress bar */
+@keyframes progress-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.scroll-progress {
+  transform-origin: left;
+  transform: scaleX(0);
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: progress-grow auto linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal,
+  .signal-path {
+    display: none;
+  }
+  .node-ping,
+  .card-ping {
+    animation: none;
+  }
+}
+
+/* One line height for every section heading, so two-line headings never look cramped */
+main section h2 {
+  line-height: 1.2;
+}
+
+/* Gentle 3D sway for the About hero logo */
+@keyframes logo-sway {
+  0%,
+  100% {
+    transform: rotateY(-22deg) rotateX(10deg);
+  }
+  50% {
+    transform: rotateY(22deg) rotateX(-6deg);
+  }
+}
+
+/* Ring orbiting the logo, tilted into 3D */
+@keyframes orbit-spin {
+  from {
+    transform: rotateX(72deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(72deg) rotateZ(360deg);
+  }
+}
+
+/* "Scroll" cue at the bottom of the full-screen hero */
+@keyframes scroll-cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+/* Article cards flip in, one after another, when the page changes */
+@keyframes card-flip-in {
+  from {
+    opacity: 0;
+    transform: perspective(1000px) rotateY(-70deg) translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* ---------- Article text (blog posts and legal pages) ---------- */
+.article-body {
+  color: var(--color-ink);
+  font-size: 1.0625rem;
+  font-weight: 300;
+  line-height: 1.85;
+}
+.article-body > * + * {
+  margin-top: 1.25em;
+}
+.article-body :is(h2, h3, h4, h5) {
+  scroll-margin-top: 8rem;
+  color: var(--color-heading);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.article-body h2 {
+  margin-top: 2.2em;
+  font-size: 1.75rem;
+}
+.article-body h3 {
+  margin-top: 1.9em;
+  font-size: 1.375rem;
+}
+.article-body :is(h4, h5) {
+  margin-top: 1.6em;
+  font-size: 1.125rem;
+}
+.article-body :is(h2, h3, h4, h5) + * {
+  margin-top: 0.75em;
+}
+.article-body strong {
+  font-weight: 600;
+  color: var(--color-heading);
+}
+.article-body a {
+  color: var(--color-brand);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(23, 85, 183, 0.3);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+.article-body a:hover {
+  text-decoration-color: currentColor;
+}
+.article-body :is(ul, ol) {
+  padding-left: 1.4em;
+}
+.article-body ul {
+  list-style: none;
+}
+.article-body ul > li {
+  position: relative;
+}
+.article-body ul > li::before {
+  content: "";
+  position: absolute;
+  left: -1.1em;
+  top: 0.75em;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--color-sky);
+}
+.article-body ol {
+  list-style: decimal;
+}
+.article-body ol > li::marker {
+  color: var(--color-brand);
+  font-weight: 600;
+}
+.article-body li + li {
+  margin-top: 0.5em;
+}
+.article-body blockquote {
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-tint);
+  border-radius: 0 16px 16px 0;
+  padding: 1em 1.5em;
+}
+.article-body .table-scroll {
+  overflow-x: auto;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+.article-body table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.article-body th {
+  background: var(--color-navy-900);
+  color: #fff;
+  font-weight: 500;
+  text-align: left;
+}
+.article-body :is(th, td) {
+  padding: 0.75em 1em;
+  vertical-align: top;
+}
+.article-body tr:nth-child(even) td {
+  background: var(--color-tint);
+}
+.article-body td {
+  border-top: 1px solid var(--color-line);
+}
+.article-body th :is(strong, p),
+.article-body td p {
+  margin: 0;
+  color: inherit;
+}
+.article-body img {
+  border-radius: 16px;
+  max-width: 100%;
+  height: auto;
+}
+.article-body .not-article a {
+  font-weight: 400;
+  text-decoration: none;
+}
